@@ -1,85 +1,102 @@
-import { useEffect, useRef, useState } from "react";
-import roomSuite from "@/assets/room-suite.jpg";
-import roomStandard from "@/assets/room-standard.jpg";
+import React, { useState } from 'react';
 
-const rooms = [
-  {
-    name: "Suite Andina",
-    description: "Espaciosa suite con vista panorámica a la Sierra Nevada, chimenea privada y terraza con jacuzzi.",
-    price: "Desde $220/noche",
-    image: roomSuite,
-    features: ["Vista a la montaña", "Jacuzzi privado", "Chimenea", "60 m²"],
-  },
-  {
-    name: "Habitación Colonial",
-    description: "Encanto rústico con vigas de madera, muebles artesanales y la calidez de los Andes venezolanos.",
-    price: "Desde $120/noche",
-    image: roomStandard,
-    features: ["Estilo colonial", "Balcón privado", "Minibar", "35 m²"],
-  },
-];
+// Definimos qué datos tiene cada habitación para que TypeScript esté feliz
+interface Room {
+  id: number;
+  name: string;
+  price: string;
+  img: string;
+}
 
-const RoomsSection = () => {
-  const [visible, setVisible] = useState(false);
-  const ref = useRef<HTMLElement>(null);
+export default function RoomsSection() {
+  // 1. Estado inicial con datos para que la pantalla no salga vacía
+  const [rooms, setRooms] = useState<Room[]>([
+    { id: 1, name: "Suite Real", price: "$200 / noche", img: "https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=800" },
+    { id: 2, name: "Habitación Colonial", price: "$100 / noche", img: "https://images.unsplash.com/photo-1566665797739-1674de7a421a?q=80&w=800" }
+  ]);
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setVisible(true); },
-      { threshold: 0.15 }
-    );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
+  // --- FUNCIONES CRUD ---
+
+  const agregar = () => {
+    const nueva: Room = { 
+      id: Date.now(), 
+      name: "Nueva Habitación VIP", 
+      price: "$150 / noche", 
+      img: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=800" 
+    };
+    setRooms([...rooms, nueva]);
+  };
+
+  const eliminar = (id: number) => {
+    if (window.confirm("¿Estás seguro de eliminar esta habitación?")) {
+      setRooms(rooms.filter(r => r.id !== id));
+    }
+  };
+
+  const editar = (id: number) => {
+    const nuevoNombre = window.prompt("Introduce el nuevo nombre de la habitación:");
+    if (nuevoNombre) {
+      setRooms(rooms.map(r => r.id === id ? { ...r, name: nuevoNombre } : r));
+    }
+  };
 
   return (
-    <section id="habitaciones" ref={ref} className="py-24 md:py-32 bg-background">
-      <div className="container max-w-6xl mx-auto px-4">
-        <div className={`text-center mb-16 transition-all duration-700 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
-          <p className="text-sm tracking-[0.3em] uppercase text-secondary font-body mb-3">Alojamiento</p>
-          <h2 className="font-heading text-4xl md:text-5xl text-foreground mb-4">Nuestras Habitaciones</h2>
-          <div className="w-16 h-0.5 bg-secondary mx-auto" />
+    <div style={{ padding: '40px', backgroundColor: '#f8fafc', minHeight: '100vh', fontFamily: 'sans-serif' }}>
+      <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
+        
+        <h1 style={{ textAlign: 'center', color: '#1e293b', marginBottom: '30px' }}>Gestión de Habitaciones</h1>
+        
+        {/* BOTÓN AGREGAR */}
+        <div style={{ textAlign: 'center', marginBottom: '40px' }}>
+          <button 
+            onClick={agregar} 
+            style={{ 
+              backgroundColor: '#10b981', color: 'white', padding: '12px 24px', 
+              border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontSize: '16px'
+            }}
+          >
+            + AGREGAR HABITACIÓN
+          </button>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8">
-          {rooms.map((room, i) => (
-            <div
-              key={room.name}
-              className={`group overflow-hidden bg-card rounded-lg shadow-lg transition-all duration-700 ${
-                visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-12"
-              }`}
-              style={{ transitionDelay: `${i * 200}ms` }}
-            >
-              <div className="relative overflow-hidden h-72">
-                <img
-                  src={room.image}
-                  alt={room.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-                <div className="absolute top-4 right-4 bg-primary/90 text-primary-foreground px-4 py-1.5 text-xs tracking-widest uppercase font-body rounded">
-                  {room.price}
+        {/* GRILLA DE HABITACIONES */}
+        <div style={{ 
+          display: 'grid', 
+          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', 
+          gap: '25px' 
+        }}>
+          {rooms.map(room => (
+            <div key={room.id} style={{ 
+              backgroundColor: 'white', borderRadius: '15px', overflow: 'hidden', 
+              boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)', border: '1px solid #e2e8f0' 
+            }}>
+              <img src={room.img} alt={room.name} style={{ width: '100%', height: '200px', objectFit: 'cover' }} />
+              
+              <div style={{ padding: '20px' }}>
+                <h3 style={{ margin: '0 0 10px 0', color: '#0f172a' }}>{room.name}</h3>
+                <p style={{ color: '#3b82f6', fontWeight: 'bold', fontSize: '18px', marginBottom: '20px' }}>{room.price}</p>
+                
+                {/* BOTONES DE ACCIÓN */}
+                <div style={{ display: 'flex', gap: '10px' }}>
+                  <button 
+                    onClick={() => editar(room.id)}
+                    style={{ flex: 1, padding: '10px', backgroundColor: '#3b82f6', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}
+                  >
+                    EDITAR
+                  </button>
+                  <button 
+                    onClick={() => eliminar(room.id)}
+                    style={{ flex: 1, padding: '10px', backgroundColor: '#ef4444', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}
+                  >
+                    ELIMINAR
+                  </button>
                 </div>
-              </div>
-              <div className="p-8">
-                <h3 className="font-heading text-2xl text-foreground mb-3">{room.name}</h3>
-                <p className="font-body text-muted-foreground leading-relaxed mb-5">{room.description}</p>
-                <div className="flex flex-wrap gap-3 mb-6">
-                  {room.features.map((f) => (
-                    <span key={f} className="text-xs tracking-wider uppercase font-body border border-border px-3 py-1.5 text-muted-foreground rounded-sm">
-                      {f}
-                    </span>
-                  ))}
-                </div>
-                <a href="#contacto" className="text-sm tracking-widest uppercase font-body text-secondary hover:text-primary transition-colors duration-300">
-                  Reservar →
-                </a>
               </div>
             </div>
           ))}
         </div>
-      </div>
-    </section>
-  );
-};
 
-export default RoomsSection;
+      </div>
+    </div>
+  );
+}
